@@ -7,12 +7,15 @@
 # Licensed under the MIT License
 
 [build-system]
-build-backend = "hatchling.build"
-requires = [ "hatch-vcs>=0.4", "hatchling>=1.27" ]
+build-backend = "uv_build"
+requires = [ "uv-build>=0.13,<0.14" ]
 
 
 [project]
 name = "mqt-predictor"
+version = "2.4.1.dev0"
+import-names = [ "mqt.predictor" ]
+import-namespaces = [ "mqt" ]
 description = """\
   MQT Predictor - A MQT Tool for Automatic Device Selection with Device-Specific Circuit Compilation for Quantum \
   Computing\
@@ -44,7 +47,6 @@ classifiers = [
   "Topic :: Software Development :: Compilers",
   "Typing :: Typed",
 ]
-dynamic = [ "version" ]
 dependencies = [
   "bqskit>=1.2.1",
   "mqt-bench>=2.4",
@@ -90,7 +92,7 @@ Research = "https://www.cda.cit.tum.de/research/quantum/"
 [dependency-groups]
 dev = [
   { include-group = "test" },
-  "nox>=2025.11.12",
+  "mqt-nox~=1.0.2",
 ]
 test = [
   "pytest>=9.0.1",
@@ -109,21 +111,15 @@ docs = [
 ]
 
 
-[tool.hatch.version]
-source = "vcs"
-
-[tool.hatch.build.hooks.vcs]
-version-file = "src/mqt/predictor/_version.py"
-
-[tool.hatch.build.targets.wheel]
-packages = [ "src/mqt" ]
-
-
 [tool.uv]
 required-version = ">=0.13.4"
 
 [tool.uv.sources]
 mqt-predictor = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "mqt.predictor"
+source-exclude = [ "/src/mqt/predictor/_version.py" ]
 
 
 [tool.ruff]
@@ -208,7 +204,22 @@ PC170 = "We do not use rST files anymore"
 
 
 [tool.check-sdist]
-sdist-only = [ "src/mqt/predictor/_version.py" ]
+sdist-only = [ "pyproject.toml.orig" ]
+git-only = [
+  "docs/*",
+  "tests/*",
+  ".git_archival.txt",
+  ".gitattributes",
+  ".gitignore",
+  ".license-tools-config.json",
+  ".readthedocs.yaml",
+  ".rumdl.toml",
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "CITATION.bib",
+  "UPGRADING.md",
+  "uv.lock",
+]
 
 
 [tool.pyproject-fmt]
@@ -281,9 +292,12 @@ disable_warnings = [
 core = "sysmon"
 
 [tool.coverage.report]
+precision = 1
 exclude_also = [
   '\.\.\.',
   "if TYPE_CHECKING:",
   "raise AssertionError",
   "raise NotImplementedError",
 ]
+skip_empty = true
+show_missing = true
