@@ -17,7 +17,8 @@ releases may include breaking changes.
 
 ### Changed
 
-- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([**@denialhaag**])
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#902])
+  ([**@denialhaag**])
 - ⬆️ Require Python 3.11.5 or newer ([#883]) ([**@simon1hofmann**])
 - ⬆️ Update MQT Bench to 2.4, adopt supported device models, and extend RL
   observations to devices with more than 127 qubits ([#880]) ([**@denialhaag**])
@@ -91,6 +92,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#902]: https://github.com/munich-quantum-toolkit/predictor/pull/902
 [#893]: https://github.com/munich-quantum-toolkit/predictor/pull/893
 [#883]: https://github.com/munich-quantum-toolkit/predictor/pull/883
 [#880]: https://github.com/munich-quantum-toolkit/predictor/pull/880
