@@ -13,7 +13,7 @@ requires = [ "uv-build>=0.13,<0.14" ]
 
 [project]
 name = "mqt-predictor"
-version = "2.4.1.dev0"
+version = "2.5.0.dev0"
 import-names = [ "mqt.predictor" ]
 import-namespaces = [ "mqt" ]
 description = """\
