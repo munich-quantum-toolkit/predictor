@@ -278,11 +278,6 @@ strict = true
 testpaths = [ "tests" ]
 
 
-[tool.coverage]
-precision = 1
-show_missing = true
-skip_empty = true
-
 [tool.coverage.run]
 source = [ "mqt.predictor" ]
 parallel = true
