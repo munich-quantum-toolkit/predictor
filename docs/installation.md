@@ -71,7 +71,7 @@ python -m pip install mqt.predictor
 Verify the installation:
 
 ```console
-python -c "import mqt.predictor; print(mqt.predictor.__version__)"
+python -c "from importlib.metadata import version; print(version('mqt.predictor'))"
 ```
 
 This prints the installed package version.
