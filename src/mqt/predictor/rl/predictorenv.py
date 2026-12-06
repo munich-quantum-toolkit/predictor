@@ -48,6 +48,7 @@ from mqt.predictor.rl.actions.qiskit_actions import is_qiskit_action_available, 
 from mqt.predictor.rl.actions.tket_actions import is_tket_action_available, run_tket_action
 from mqt.predictor.rl.helper import create_feature_dict, get_path_training_circuits, get_state_sample
 from mqt.predictor.rl.tracer import CompilationTracer, FigureOfMeritMetric, FigureOfMeritMetrics
+from mqt.predictor.utils import load_circuit
 
 logger = logging.getLogger("mqt-predictor")
 
@@ -368,7 +369,7 @@ class PredictorEnv(Env):
 
     def reset(
         self,
-        qc: Path | str | QuantumCircuit | None = None,
+        qc: QuantumCircuit | str | Path | None = None,
         seed: int | None = None,
         options: dict[str, Any] | None = None,  # ruff:ignore[unused-method-argument]
     ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -387,10 +388,10 @@ class PredictorEnv(Env):
             self.state = qc
             self.filename = ""
             current_circuit_name = qc.name or "<unnamed>"
-        elif qc:
-            self.state = QuantumCircuit.from_qasm_file(str(qc))
+        elif isinstance(qc, str | Path):
+            self.state = load_circuit(qc)
             self.filename = str(qc)
-            current_circuit_name = Path(str(qc)).stem
+            current_circuit_name = Path(qc).stem
         else:
             self.state, self.filename = get_state_sample(self.device.num_qubits, self.path_training_circuits, self.rng)
             current_circuit_name = Path(self.filename).stem

@@ -14,17 +14,17 @@ import logging
 import signal
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from warnings import warn
 
 import networkx as nx
 import numpy as np
+from qiskit import QuantumCircuit
 from qiskit.converters import circuit_to_dag
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    from qiskit import QuantumCircuit
 
     from mqt.predictor.reward import figure_of_merit
     from mqt.predictor.rl.predictor import Predictor as RL_Predictor
@@ -144,3 +144,30 @@ def calc_supermarq_features(
         parallelism,
         liveness,
     )
+
+
+def load_circuit(qc: QuantumCircuit | str | Path) -> QuantumCircuit:
+    """This method unifies different input types to qiskit.QuantumCircuit.
+
+    Arguments:
+        qc: The quantum circuit to be loaded. It must be of type qiskit.QuantumCircuit or it must represent a path to a QASM file.
+
+    Returns:
+        An object of type qiskit.QuantumCircuit
+
+    Raises:
+        ValueError: If qc is not of type qiskit.QuantumCircuit, str or pathlib.Path
+        FileNotFoundError: If passed file path does not lead to a file
+    """
+    if isinstance(qc, QuantumCircuit):
+        return qc
+    if not isinstance(qc, str | Path):
+        msg = "Passed argument must be of type qiskit.QuantumCircuit, str, or pathlib.Path."
+        raise TypeError(msg)
+
+    path_obj = Path(qc)
+    if not path_obj.is_file():
+        msg = f"QASM file could not be found: {path_obj}"
+        raise FileNotFoundError(msg)
+
+    return QuantumCircuit.from_qasm_file(str(path_obj))

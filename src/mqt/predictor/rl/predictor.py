@@ -21,6 +21,7 @@ from stable_baselines3.common.utils import set_random_seed
 
 from mqt.predictor.rl.helper import get_path_trained_model, logger
 from mqt.predictor.rl.predictorenv import PredictorEnv
+from mqt.predictor.utils import load_circuit
 
 if TYPE_CHECKING:
     from qiskit import QuantumCircuit
@@ -65,7 +66,7 @@ class Predictor:
 
     def compile_as_predicted(
         self,
-        qc: QuantumCircuit | str,
+        qc: QuantumCircuit | str | Path,
         tracer_output_path: str | Path | None = None,
     ) -> tuple[QuantumCircuit, list[str]]:
         """Compiles a given quantum circuit such that the given figure of merit is maximized by using the respectively trained optimized compiler.
@@ -80,6 +81,8 @@ class Predictor:
         Raises:
             RuntimeError: If an error occurs during compilation.
         """
+        qc = load_circuit(qc)
+
         original_tracer_output_path = self.env.tracer_output_path
 
         # Temporarily override singleton if a new path is explicitly provided
@@ -183,7 +186,7 @@ def load_model(model_name: str) -> MaskablePPO:
 
 
 def rl_compile(
-    qc: QuantumCircuit | str,
+    qc: QuantumCircuit | str | Path,
     device: Target | None,
     figure_of_merit: figure_of_merit | None = "expected_fidelity",
     predictor_singleton: Predictor | None = None,
@@ -204,6 +207,8 @@ def rl_compile(
     Raises:
         ValueError: If figure_of_merit or device is None and predictor_singleton is also None.
     """
+    qc = load_circuit(qc)
+
     if predictor_singleton is None:
         if figure_of_merit is None:
             msg = "figure_of_merit must not be None if predictor_singleton is None."

@@ -43,7 +43,7 @@ from mqt.predictor.reward import (
 )
 from mqt.predictor.rl import Predictor as rl_Predictor
 from mqt.predictor.rl import rl_compile
-from mqt.predictor.utils import timeout_watcher
+from mqt.predictor.utils import load_circuit, timeout_watcher
 
 if TYPE_CHECKING:
     from qiskit.transpiler import Target
@@ -447,7 +447,7 @@ class Predictor:
 
 
 def predict_device_for_figure_of_merit(
-    qc: Path | QuantumCircuit, figure_of_merit: figure_of_merit = "expected_fidelity"
+    qc: QuantumCircuit | str | Path, figure_of_merit: figure_of_merit = "expected_fidelity"
 ) -> Target:
     """Returns the probabilities for all supported quantum devices to be the most suitable one for the given quantum circuit.
 
@@ -462,9 +462,7 @@ def predict_device_for_figure_of_merit(
         FileNotFoundError: If the ML model is not trained yet.
         ValueError: If no suitable device is found for the given quantum circuit.
     """
-    if isinstance(qc, Path) and qc.exists():
-        qc = QuantumCircuit.from_qasm_file(qc)
-    assert isinstance(qc, QuantumCircuit)
+    qc = load_circuit(qc)
 
     path = get_path_trained_model(figure_of_merit)
     if not path.exists():
