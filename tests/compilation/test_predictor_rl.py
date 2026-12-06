@@ -324,3 +324,31 @@ def test_rl_compile_accepts_unified_inputs(
     assert compilation_info == ["BasisTranslator"]
     assert len(seen_circuits) == 1
     assert isinstance(seen_circuits[0], QuantumCircuit)
+
+
+@pytest.mark.parametrize("input_kind", ["circuit", "path", "str"])
+def test_compile_as_predicted_accepts_unified_inputs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    input_kind: str,
+) -> None:
+    """Test that Predictor.compile_as_predicted accepts QuantumCircuit, Path, and str inputs."""
+    device = get_device("ibm_heron_156")
+    predictor = Predictor(figure_of_merit="expected_fidelity", device=device)
+    qc = get_benchmark("ghz", BenchmarkLevel.ALG, 3)
+    qasm_file = tmp_path / "ghz_3.qasm"
+    with qasm_file.open("w", encoding="utf-8") as f:
+        dump(qc, f)
+
+    qc_input: QuantumCircuit | Path | str
+    if input_kind == "circuit":
+        qc_input = qc
+    elif input_kind == "path":
+        qc_input = qasm_file
+    else:
+        qc_input = str(qasm_file)
+
+    monkeypatch.setattr("mqt.predictor.rl.predictor.get_path_trained_model", lambda: tmp_path)
+
+    with pytest.raises(FileNotFoundError, match=re.escape("is not trained yet.")):
+        predictor.compile_as_predicted(qc_input)

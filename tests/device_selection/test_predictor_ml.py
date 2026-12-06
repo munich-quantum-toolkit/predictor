@@ -159,3 +159,32 @@ def test_qcompile_accepts_unified_qasm_inputs(
     assert predicted_device == fake_device
     assert len(seen_circuits) == 2
     assert all(isinstance(c, QuantumCircuit) for c in seen_circuits)
+
+
+@pytest.mark.parametrize("input_kind", ["circuit", "path", "str"])
+def test_predict_device_accepts_unified_inputs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    input_kind: str,
+) -> None:
+    """Test that predict_device_for_figure_of_merit accepts QuantumCircuit, Path, and str inputs."""
+    qc = get_benchmark("ghz", BenchmarkLevel.ALG, 3)
+    qasm_file = tmp_path / "ghz_3.qasm"
+    with qasm_file.open("w", encoding="utf-8") as f:
+        dump(qc, f)
+
+    qc_input: QuantumCircuit | Path | str
+    if input_kind == "circuit":
+        qc_input = qc
+    elif input_kind == "path":
+        qc_input = qasm_file
+    else:
+        qc_input = str(qasm_file)
+
+    monkeypatch.setattr(
+        "mqt.predictor.ml.predictor.get_path_trained_model",
+        lambda _fom: tmp_path / "non_existent_model.joblib",
+    )
+
+    with pytest.raises(FileNotFoundError, match=re.escape("The ML model is not trained yet.")):
+        predict_device_for_figure_of_merit(qc_input)
