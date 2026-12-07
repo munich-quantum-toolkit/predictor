@@ -50,24 +50,14 @@ jobs:
     name: 🐍 Model training
     needs: change-detection
     if: fromJSON(needs.change-detection.outputs.run-python-tests) && !github.event.pull_request.draft
-    runs-on: ubuntu-26.04
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-python-tests.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    with:
+      # The shared workflow uses the runner label for its concurrency group and coverage report.
+      runs-on: ubuntu-latest
+      sessions: '["model-training"]'
+      use-sccache-gha: false
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          save-cache: false
-      - name: Run model-training tests
-        run: uvx nox -s model-training --verbose -- --durations=6 --cov --cov-report=xml:coverage-model-training.xml
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage-model-training
-          path: coverage-model-training.xml
-          if-no-files-found: error
 
   python-coverage:
     name: 🐍 Coverage
