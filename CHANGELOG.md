@@ -12,10 +12,13 @@ releases may include breaking changes.
 
 ### Added
 
+- 👷 Enable testing on Python 3.15 ([#893]) ([**@denialhaag**])
 - 👷 Enable testing on Python 3.14 ([#488]) ([**@denialhaag**])
 
 ### Changed
 
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#902])
+  ([**@denialhaag**])
 - ⬆️ Require Python 3.11.5 or newer ([#883]) ([**@simon1hofmann**])
 - ⬆️ Update MQT Bench to 2.4, adopt supported device models, and extend RL
   observations to devices with more than 127 qubits ([#880]) ([**@denialhaag**])
@@ -87,19 +90,21 @@ for previous changelogs._
 [2.3.0]: https://github.com/munich-quantum-toolkit/predictor/releases/tag/v2.3.0
 [2.2.0]: https://github.com/munich-quantum-toolkit/predictor/releases/tag/v2.2.0
 
-<!-- PR links -->
+<!-- PR links (sorted by PR number in descending order) -->
 
+[#902]: https://github.com/munich-quantum-toolkit/predictor/pull/902
+[#893]: https://github.com/munich-quantum-toolkit/predictor/pull/893
 [#883]: https://github.com/munich-quantum-toolkit/predictor/pull/883
 [#880]: https://github.com/munich-quantum-toolkit/predictor/pull/880
 [#825]: https://github.com/munich-quantum-toolkit/predictor/pull/825
 [#773]: https://github.com/munich-quantum-toolkit/predictor/pull/771
 [#769]: https://github.com/munich-quantum-toolkit/predictor/pull/769
-[#697]: https://github.com/munich-quantum-toolkit/predictor/pull/697
 [#731]: https://github.com/munich-quantum-toolkit/predictor/pull/731
 [#714]: https://github.com/munich-quantum-toolkit/predictor/pull/714
+[#697]: https://github.com/munich-quantum-toolkit/predictor/pull/697
 [#680]: https://github.com/munich-quantum-toolkit/predictor/pull/680
-[#677]: https://github.com/munich-quantum-toolkit/predictor/pull/677
 [#679]: https://github.com/munich-quantum-toolkit/predictor/pull/679
+[#677]: https://github.com/munich-quantum-toolkit/predictor/pull/677
 [#572]: https://github.com/munich-quantum-toolkit/predictor/pull/572
 [#489]: https://github.com/munich-quantum-toolkit/predictor/pull/489
 [#488]: https://github.com/munich-quantum-toolkit/predictor/pull/488
@@ -125,6 +130,7 @@ for previous changelogs._
 
 <!-- General links -->
 
+[munich-quantum-toolkit/workflows]: https://github.com/munich-quantum-toolkit/workflows
 [Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
 [Common Changelog]: https://common-changelog.org
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
