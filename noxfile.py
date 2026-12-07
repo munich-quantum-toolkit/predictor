@@ -49,7 +49,7 @@ def minimums(session: nox.Session) -> None:
 @nox.session(name="model-training", python=PYTHON_VERSIONS[-1], reuse_venv=True)
 def model_training(session: nox.Session) -> None:
     """Run tests that train models."""
-    mqt.nox.tests(session, pytest_args=["-m", "model_training"])
+    mqt.nox.tests(session, pytest_args=["-m", "model_training", "--durations=6"])
 
 
 @nox.session(python="3.14", reuse_venv=True)
