@@ -10,7 +10,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 from mqt.bench import BenchmarkLevel, get_benchmark
@@ -18,9 +18,6 @@ from qiskit import QuantumCircuit
 from qiskit.qasm2 import dump
 
 from mqt.predictor.utils import load_circuit
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def test_load_circuit_from_quantum_circuit() -> None:
@@ -42,6 +39,24 @@ def test_load_circuit_from_qasm_file(tmp_path: Path, as_str: bool) -> None:
 
     assert isinstance(loaded, QuantumCircuit)
     assert loaded.num_qubits == qc.num_qubits
+    assert loaded.name == "ghz_3"
+
+
+def test_load_circuit_expands_user_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test that load_circuit expands '~' home-directory paths."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    qc = get_benchmark("ghz", BenchmarkLevel.ALG, 3)
+    qasm_file = tmp_path / "home_ghz.qasm"
+    with qasm_file.open("w", encoding="utf-8") as f:
+        dump(qc, f)
+
+    loaded_from_str = load_circuit("~/home_ghz.qasm")
+    loaded_from_path = load_circuit(Path("~/home_ghz.qasm"))
+
+    assert loaded_from_str.num_qubits == qc.num_qubits
+    assert loaded_from_str.name == "home_ghz"
+    assert loaded_from_path.num_qubits == qc.num_qubits
+    assert loaded_from_path.name == "home_ghz"
 
 
 @pytest.mark.parametrize("as_str", [False, True])

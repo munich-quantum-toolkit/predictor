@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from gymnasium.spaces import Space
+    from qiskit import QuantumCircuit
     from qiskit.transpiler import Layout, Target
 
     from mqt.predictor.reward import figure_of_merit
@@ -27,7 +28,6 @@ import numpy as np
 from gymnasium import Env
 from gymnasium.spaces import Box, Dict, Discrete
 from joblib import load
-from qiskit import QuantumCircuit
 from qiskit.transpiler import CouplingMap, TranspileLayout
 
 from mqt.predictor.hellinger import get_hellinger_model_path
@@ -384,17 +384,17 @@ class PredictorEnv(Env):
             The initial state and additional information.
         """
         super().reset(seed=seed)
-        if isinstance(qc, QuantumCircuit):
-            self.state = qc
-            self.filename = ""
-            current_circuit_name = qc.name or "<unnamed>"
-        elif isinstance(qc, str | Path):
-            self.state = load_circuit(qc)
-            self.filename = str(qc)
-            current_circuit_name = Path(qc).stem
-        else:
+        if qc is None:
             self.state, self.filename = get_state_sample(self.device.num_qubits, self.path_training_circuits, self.rng)
             current_circuit_name = Path(self.filename).stem
+        else:
+            self.state = load_circuit(qc)
+            if isinstance(qc, str | Path):
+                self.filename = str(qc)
+                current_circuit_name = Path(qc).expanduser().stem
+            else:
+                self.filename = ""
+                current_circuit_name = self.state.name or "<unnamed>"
 
         self.action_space = Discrete(len(self.action_set.keys()))
         self.num_steps = 0

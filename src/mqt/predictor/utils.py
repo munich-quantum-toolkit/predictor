@@ -153,11 +153,11 @@ def load_circuit(qc: QuantumCircuit | str | Path) -> QuantumCircuit:
         qc: The quantum circuit to be loaded. It must be of type qiskit.QuantumCircuit or it must represent a path to a QASM file.
 
     Returns:
-        An object of type qiskit.QuantumCircuit
+        An object of type qiskit.QuantumCircuit.
 
     Raises:
-        ValueError: If qc is not of type qiskit.QuantumCircuit, str or pathlib.Path
-        FileNotFoundError: If passed file path does not lead to a file
+        TypeError: If qc is not of type qiskit.QuantumCircuit, str, or pathlib.Path.
+        FileNotFoundError: If passed file path does not lead to a file.
     """
     if isinstance(qc, QuantumCircuit):
         return qc
@@ -165,9 +165,11 @@ def load_circuit(qc: QuantumCircuit | str | Path) -> QuantumCircuit:
         msg = "Passed argument must be of type qiskit.QuantumCircuit, str, or pathlib.Path."
         raise TypeError(msg)
 
-    path_obj = Path(qc)
+    path_obj = Path(qc).expanduser()
     if not path_obj.is_file():
         msg = f"QASM file could not be found: {path_obj}"
         raise FileNotFoundError(msg)
 
-    return QuantumCircuit.from_qasm_file(str(path_obj))
+    loaded_qc = QuantumCircuit.from_qasm_file(str(path_obj))
+    loaded_qc.name = path_obj.stem
+    return loaded_qc

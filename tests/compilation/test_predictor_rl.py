@@ -352,3 +352,12 @@ def test_compile_as_predicted_accepts_unified_inputs(
 
     with pytest.raises(FileNotFoundError, match=re.escape("is not trained yet.")):
         predictor.compile_as_predicted(qc_input)
+
+
+def test_predictor_env_reset_invalid_type() -> None:
+    """Test that PredictorEnv.reset raises TypeError for unsupported input types."""
+    device = get_device("ibm_heron_156")
+    env = predictorenv_module.PredictorEnv(device=device)
+
+    with pytest.raises(TypeError):
+        env.reset(qc=123)  # ty: ignore[invalid-argument-type]
