@@ -52,7 +52,6 @@ jobs:
     if: fromJSON(needs.change-detection.outputs.run-python-tests) && !github.event.pull_request.draft
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-python-tests.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
     with:
-      # The shared workflow uses the runner label for its concurrency group and coverage report.
       runs-on: ubuntu-latest
       sessions: '["model-training"]'
       use-sccache-gha: false
