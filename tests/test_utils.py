@@ -45,6 +45,7 @@ def test_load_circuit_from_qasm_file(tmp_path: Path, as_str: bool) -> None:
 def test_load_circuit_expands_user_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Test that load_circuit expands '~' home-directory paths."""
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     qc = get_benchmark("ghz", BenchmarkLevel.ALG, 3)
     qasm_file = tmp_path / "home_ghz.qasm"
     with qasm_file.open("w", encoding="utf-8") as f:
