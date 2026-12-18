@@ -265,3 +265,104 @@ def test_qcompile_generates_trace_file(tmp_path: Path) -> None:
     trace_file = generated_json_files[0]
     assert trace_file.exists()
     assert trace_file.is_file()
+
+
+@pytest.mark.parametrize("input_kind", ["circuit", "path", "str"])
+def test_predictor_env_reset_unified_inputs(tmp_path: Path, input_kind: str) -> None:
+    """Test that PredictorEnv.reset accepts QuantumCircuit, Path, and str inputs."""
+    device = get_device("ibm_heron_156")
+    env = predictorenv_module.PredictorEnv(device=device)
+    qc = get_benchmark("dj", BenchmarkLevel.ALG, 3)
+    qasm_file = tmp_path / "dj_3.qasm"
+    with qasm_file.open("w", encoding="utf-8") as f:
+        dump(qc, f)
+
+    if input_kind == "circuit":
+        obs, _ = env.reset(qc=qc)
+        assert not env.filename
+    elif input_kind == "path":
+        obs, _ = env.reset(qc=qasm_file)
+        assert env.filename == str(qasm_file)
+    else:
+        obs, _ = env.reset(qc=str(qasm_file))
+        assert env.filename == str(qasm_file)
+
+    assert obs == create_feature_dict(qc)
+
+
+@pytest.mark.parametrize("input_kind", ["circuit", "path", "str"])
+def test_rl_compile_accepts_unified_inputs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    input_kind: str,
+) -> None:
+    """Test that rl_compile accepts QuantumCircuit, Path, and str inputs consistently."""
+    device = get_device("ibm_heron_156")
+    qc = get_benchmark("ghz", BenchmarkLevel.ALG, 3)
+    qasm_file = tmp_path / "ghz_3.qasm"
+    with qasm_file.open("w", encoding="utf-8") as f:
+        dump(qc, f)
+
+    qc_input: QuantumCircuit | Path | str
+    if input_kind == "circuit":
+        qc_input = qc
+    elif input_kind == "path":
+        qc_input = qasm_file
+    else:
+        qc_input = str(qasm_file)
+
+    seen_circuits: list[QuantumCircuit] = []
+
+    def fake_compile_as_predicted(
+        _self: Predictor,
+        circuit: QuantumCircuit,
+        tracer_output_path: str | Path | None = None,  # ruff: ignore[unused-function-argument]
+    ) -> tuple[QuantumCircuit, list[str]]:
+        seen_circuits.append(circuit)
+        return circuit, ["BasisTranslator"]
+
+    monkeypatch.setattr(Predictor, "compile_as_predicted", fake_compile_as_predicted)
+
+    compiled_qc, compilation_info = rl_compile(qc_input, device=device, figure_of_merit="expected_fidelity")
+
+    assert isinstance(compiled_qc, QuantumCircuit)
+    assert compilation_info == ["BasisTranslator"]
+    assert len(seen_circuits) == 1
+    assert isinstance(seen_circuits[0], QuantumCircuit)
+
+
+@pytest.mark.parametrize("input_kind", ["circuit", "path", "str"])
+def test_compile_as_predicted_accepts_unified_inputs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    input_kind: str,
+) -> None:
+    """Test that Predictor.compile_as_predicted accepts QuantumCircuit, Path, and str inputs."""
+    device = get_device("ibm_heron_156")
+    predictor = Predictor(figure_of_merit="expected_fidelity", device=device)
+    qc = get_benchmark("ghz", BenchmarkLevel.ALG, 3)
+    qasm_file = tmp_path / "ghz_3.qasm"
+    with qasm_file.open("w", encoding="utf-8") as f:
+        dump(qc, f)
+
+    qc_input: QuantumCircuit | Path | str
+    if input_kind == "circuit":
+        qc_input = qc
+    elif input_kind == "path":
+        qc_input = qasm_file
+    else:
+        qc_input = str(qasm_file)
+
+    monkeypatch.setattr("mqt.predictor.rl.predictor.get_path_trained_model", lambda: tmp_path)
+
+    with pytest.raises(FileNotFoundError, match=re.escape("is not trained yet.")):
+        predictor.compile_as_predicted(qc_input)
+
+
+def test_predictor_env_reset_invalid_type() -> None:
+    """Test that PredictorEnv.reset raises TypeError for unsupported input types."""
+    device = get_device("ibm_heron_156")
+    env = predictorenv_module.PredictorEnv(device=device)
+
+    with pytest.raises(TypeError):
+        env.reset(qc=123)  # ty: ignore[invalid-argument-type]

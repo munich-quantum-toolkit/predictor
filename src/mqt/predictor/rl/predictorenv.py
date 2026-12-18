@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from gymnasium.spaces import Space
+    from qiskit import QuantumCircuit
     from qiskit.transpiler import Layout, Target
 
     from mqt.predictor.reward import figure_of_merit
@@ -27,7 +28,6 @@ import numpy as np
 from gymnasium import Env
 from gymnasium.spaces import Box, Dict, Discrete
 from joblib import load
-from qiskit import QuantumCircuit
 from qiskit.transpiler import CouplingMap, TranspileLayout
 
 from mqt.predictor.hellinger import get_hellinger_model_path
@@ -48,6 +48,7 @@ from mqt.predictor.rl.actions.qiskit_actions import is_qiskit_action_available, 
 from mqt.predictor.rl.actions.tket_actions import is_tket_action_available, run_tket_action
 from mqt.predictor.rl.helper import create_feature_dict, get_path_training_circuits, get_state_sample
 from mqt.predictor.rl.tracer import CompilationTracer, FigureOfMeritMetric, FigureOfMeritMetrics
+from mqt.predictor.utils import load_circuit
 
 logger = logging.getLogger("mqt-predictor")
 
@@ -368,7 +369,7 @@ class PredictorEnv(Env):
 
     def reset(
         self,
-        qc: Path | str | QuantumCircuit | None = None,
+        qc: QuantumCircuit | str | Path | None = None,
         seed: int | None = None,
         options: dict[str, Any] | None = None,  # ruff:ignore[unused-method-argument]
     ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -383,17 +384,17 @@ class PredictorEnv(Env):
             The initial state and additional information.
         """
         super().reset(seed=seed)
-        if isinstance(qc, QuantumCircuit):
-            self.state = qc
-            self.filename = ""
-            current_circuit_name = qc.name or "<unnamed>"
-        elif qc:
-            self.state = QuantumCircuit.from_qasm_file(str(qc))
-            self.filename = str(qc)
-            current_circuit_name = Path(str(qc)).stem
-        else:
+        if qc is None:
             self.state, self.filename = get_state_sample(self.device.num_qubits, self.path_training_circuits, self.rng)
             current_circuit_name = Path(self.filename).stem
+        else:
+            self.state = load_circuit(qc)
+            if isinstance(qc, str | Path):
+                self.filename = str(qc)
+                current_circuit_name = Path(qc).expanduser().stem
+            else:
+                self.filename = ""
+                current_circuit_name = self.state.name or "<unnamed>"
 
         self.action_space = Discrete(len(self.action_set.keys()))
         self.num_steps = 0
