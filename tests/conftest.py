@@ -25,7 +25,7 @@ def small_forest_grid(monkeypatch: pytest.MonkeyPatch) -> None:
             monkeypatch.setitem(RANDOM_FOREST_PARAM_GRID, name, values[:1])
 
 
-def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:  # ruff:ignore[unused-function-argument]
+def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:  # ruff:ignore[unused-function-parameter]
     """Clean up trained RL and ML models after test session."""
     for model in rl_get_path_trained_model().glob("*.zip"):
         model.unlink()
