@@ -266,7 +266,7 @@ class PredictorEnv(Env):
             self.used_actions.append(action_name)
             altered_qc = self.apply_action(action)
             action_duration = time.perf_counter() - start_time
-        except Exception as exc:  # ruff:ignore[blind-except]
+        except Exception as exc:  # ruff:ignore[catch-exception-or-base-exception]
             action_duration = time.perf_counter() - start_time
             # Different passes may fail for various reasons (e.g., found no routing solution).
             self.error_occurred = True
@@ -370,7 +370,7 @@ class PredictorEnv(Env):
         self,
         qc: Path | str | QuantumCircuit | None = None,
         seed: int | None = None,
-        options: dict[str, Any] | None = None,  # ruff:ignore[unused-method-argument]
+        options: dict[str, Any] | None = None,  # ruff:ignore[unused-method-parameter]
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Resets the environment to the given state or a random state.
 
