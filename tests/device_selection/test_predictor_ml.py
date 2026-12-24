@@ -10,14 +10,17 @@
 
 from __future__ import annotations
 
+import importlib
 import re
 from pathlib import Path
 
 import pytest
 from mqt.bench import BenchmarkLevel, get_benchmark
 from mqt.bench.targets import get_device
+from qiskit import QuantumCircuit
 from qiskit.qasm2 import dump
 
+from mqt.predictor import qcompile
 from mqt.predictor.ml import predict_device_for_figure_of_merit, setup_device_predictor
 from mqt.predictor.ml.helper import get_path_training_data
 from mqt.predictor.ml.predictor import Predictor
@@ -108,3 +111,81 @@ def test_get_prepared_training_data_false_input() -> None:
     pred = Predictor(devices=[], figure_of_merit="expected_fidelity")
     with pytest.raises(FileNotFoundError, match=re.escape("Training data not found.")):
         pred._get_prepared_training_data()  # ruff: ignore[private-member-access]
+
+
+@pytest.mark.parametrize("input_kind", ["circuit", "path", "str"])
+def test_qcompile_accepts_unified_qasm_inputs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    input_kind: str,
+) -> None:
+    """Test that qcompile accepts QuantumCircuit, Path, and str inputs consistently."""
+    qc = get_benchmark("ghz", BenchmarkLevel.ALG, 3)
+    qasm_file = tmp_path / "ghz_3.qasm"
+    with qasm_file.open("w", encoding="utf-8") as f:
+        dump(qc, f)
+
+    qc_input: QuantumCircuit | Path | str
+    if input_kind == "circuit":
+        qc_input = qc
+    elif input_kind == "path":
+        qc_input = qasm_file
+    else:
+        qc_input = str(qasm_file)
+
+    fake_device = get_device("ibm_heron_156")
+    seen_circuits: list[QuantumCircuit] = []
+
+    def fake_predict(circuit: QuantumCircuit, figure_of_merit: str = "expected_fidelity") -> object:  # ruff: ignore[unused-function-argument]
+        seen_circuits.append(circuit)
+        return fake_device
+
+    def fake_rl_compile(
+        circuit: QuantumCircuit,
+        device: object,  # ruff: ignore[unused-function-argument]
+        figure_of_merit: str = "expected_fidelity",  # ruff: ignore[unused-function-argument]
+        tracer_output_path: object = None,  # ruff: ignore[unused-function-argument]
+    ) -> tuple[QuantumCircuit, list[str]]:
+        seen_circuits.append(circuit)
+        return circuit, ["BasisTranslator"]
+
+    qcompile_module = importlib.import_module("mqt.predictor.qcompile")
+    monkeypatch.setattr(qcompile_module, "predict_device_for_figure_of_merit", fake_predict)
+    monkeypatch.setattr(qcompile_module, "rl_compile", fake_rl_compile)
+
+    compiled_qc, compilation_info, predicted_device = qcompile(qc_input)
+
+    assert isinstance(compiled_qc, QuantumCircuit)
+    assert compilation_info == ["BasisTranslator"]
+    assert predicted_device == fake_device
+    assert len(seen_circuits) == 2
+    assert all(isinstance(c, QuantumCircuit) for c in seen_circuits)
+
+
+@pytest.mark.parametrize("input_kind", ["circuit", "path", "str"])
+def test_predict_device_accepts_unified_inputs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    input_kind: str,
+) -> None:
+    """Test that predict_device_for_figure_of_merit accepts QuantumCircuit, Path, and str inputs."""
+    qc = get_benchmark("ghz", BenchmarkLevel.ALG, 3)
+    qasm_file = tmp_path / "ghz_3.qasm"
+    with qasm_file.open("w", encoding="utf-8") as f:
+        dump(qc, f)
+
+    qc_input: QuantumCircuit | Path | str
+    if input_kind == "circuit":
+        qc_input = qc
+    elif input_kind == "path":
+        qc_input = qasm_file
+    else:
+        qc_input = str(qasm_file)
+
+    monkeypatch.setattr(
+        "mqt.predictor.ml.predictor.get_path_trained_model",
+        lambda _fom: tmp_path / "non_existent_model.joblib",
+    )
+
+    with pytest.raises(FileNotFoundError, match=re.escape("The ML model is not trained yet.")):
+        predict_device_for_figure_of_merit(qc_input)
