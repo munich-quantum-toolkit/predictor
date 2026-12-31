@@ -17,6 +17,9 @@ releases may include breaking changes.
 
 ### Changed
 
+- ✨ Unify QASM file input handling across `qcompile`,
+  `predict_device_for_figure_of_merit`, and `rl_compile` ([#913])
+  ([**@niklas-hettich**])
 - ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#902])
   ([**@denialhaag**])
 - ⬆️ Require Python 3.11.5 or newer ([#883]) ([**@simon1hofmann**])
@@ -92,6 +95,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#913]: https://github.com/munich-quantum-toolkit/predictor/pull/913
 [#902]: https://github.com/munich-quantum-toolkit/predictor/pull/902
 [#893]: https://github.com/munich-quantum-toolkit/predictor/pull/893
 [#883]: https://github.com/munich-quantum-toolkit/predictor/pull/883
@@ -127,6 +131,7 @@ for previous changelogs._
 [**@Shaobo-Zhou**]: https://github.com/Shaobo-Zhou
 [**@linus-hologram**]: https://github.com/linus-hologram
 [**@simon1hofmann**]: https://github.com/simon1hofmann
+[**@niklas-hettich**]: https://github.com/niklas-hettich
 
 <!-- General links -->
 
